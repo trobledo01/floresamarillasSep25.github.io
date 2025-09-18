@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Campo de Flores Amarillas</title>
+     
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(to bottom, #87CEEB 0%, #98FB98 50%, #228B22 100%);
+            min-height: 100vh;
+            font-family: Arial, sans-serif;
+            position: relative;
+            overflow-x: hidden;
+            cursor: crosshair;
+        }
+
+        .flower {
+            position: absolute;
+            font-size: 30px;
+            animation: bloom 0.8s ease-out;
+            user-select: none;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        @keyframes bloom {
+            0% {
+                transform: scale(0) rotate(0deg);
+                opacity: 0;
+            }
+            50% {
+                transform: scale(1.2) rotate(180deg);
+                opacity: 0.8;
+            }
+            100% {
+                transform: scale(1) rotate(360deg);
+                opacity: 1;
+            }
+        }
+
+        .message-container {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(255, 255, 255, 0.9);
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            backdrop-filter: blur(10px);
+            border: 2px solid #FFD700;
+            z-index: 100;
+            width: 90%;
+            max-width: 400px;
+        }
+
+        .message-box {
+            width: 100%;
+            min-height: 80px;
+            padding: 15px;
+            border: 2px solid #FFD700;
+            border-radius: 10px;
+            font-size: 18px;
+            font-family: 'Georgia', serif;
+            background: rgba(255, 255, 255, 0.9);
+            color: #2F4F2F;
+            text-align: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.1);
+        }
+
+        .message-box:focus {
+            border-color: #FFA500;
+            box-shadow: 0 0 15px rgba(255, 215, 0, 0.6);
+        }
+
+        .instructions {
+            position: absolute;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(255, 255, 255, 0.8);
+            padding: 15px 25px;
+            border-radius: 25px;
+            font-size: 18px;
+            color: #2F4F2F;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            z-index: 50;
+            text-align: center;
+            animation: fadeInOut 4s ease-in-out;
+        }
+
+        @keyframes fadeInOut {
+            0%, 100% { opacity: 0; }
+            20%, 80% { opacity: 1; }
+        }
+
+        .flower-counter {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: rgba(255, 255, 255, 0.9);
+            padding: 10px 20px;
+            border-radius: 20px;
+            font-size: 16px;
+            color: #2F4F2F;
+            font-weight: bold;
+            z-index: 50;
+            border: 2px solid #FFD700;
+        }
+
+        .sun {
+            position: absolute;
+            top: 30px;
+            left: 30px;
+            font-size: 40px;
+            animation: rotate 10s linear infinite;
+            z-index: 10;
+        }
+
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <audio autoplay loop muted>
+    <source src="flores-amarillas.mp3" type="audio/mpeg">
+    
+  </audio>
+    <div class="sun">☀️</div>
+    
+    <div class="instructions">
+        🌻 Haz clic en cualquier lugar para crear flores 🌻
+    </div>
+
+    <div class="flower-counter">
+        Flores: <span id="flowerCount">0</span>
+    </div>
+
+    <div class="message-container">
+        <div class="message-box">
+            ✨ Que estas flores amarillas iluminen tu día tanto como tú iluminas mi vida ✨
+        </div>
+    </div>
+
+    <script>
+        
+        let flowerCount = 0;
+        const flowerTypes = ['🌻', '🌼','🏵️'];
+        const yellowFlowers = ['🌻', '🌼','🏵️'];
+
+        // Función para crear una flor
+        function createFlower(x, y) {
+            const flower = document.createElement('div');
+            flower.className = 'flower';
+            
+            // Usar principalmente flores amarillas
+            const flowerEmoji = Math.random() < 0.8 ? 
+                yellowFlowers[Math.floor(Math.random() * yellowFlowers.length)] :
+                flowerTypes[Math.floor(Math.random() * flowerTypes.length)];
+            
+            flower.textContent = flowerEmoji;
+            
+            // Posición con un poco de variación aleatoria
+            const offsetX = (Math.random() - 0.5) * 40;
+            const offsetY = (Math.random() - 0.5) * 40;
+            
+            flower.style.left = (x + offsetX) + 'px';
+            flower.style.top = (y + offsetY) + 'px';
+            
+            // Variación en el tamaño
+            const size = 40 + Math.random() * 15;
+            flower.style.fontSize = size + 'px';
+            
+            document.body.appendChild(flower);
+            
+            // Actualizar contador
+            flowerCount++;
+            document.getElementById('flowerCount').textContent = flowerCount;
+        }
+
+        // Event listener para clics
+        document.addEventListener('click', function(e) {
+            // No crear flores si se hace clic en el área del mensaje
+            if (e.target.closest('.message-container')) {
+                return;
+            }
+            
+            createFlower(e.clientX, e.clientY);
+        });
+
+        // Ocultar las instrucciones después de un tiempo
+        setTimeout(() => {
+            const instructions = document.querySelector('.instructions');
+            if (instructions) {
+                instructions.style.display = 'none';
+            }
+        }, 5000);
+
+        // Crear algunas flores iniciales para mostrar el efecto
+        setTimeout(() => {
+            for (let i = 0; i < 3; i++) {
+                setTimeout(() => {
+                    const x = Math.random() * window.innerWidth;
+                    const y = Math.random() * (window.innerHeight - 200);
+                    createFlower(x, y);
+                }, i * 500);
+            }
+        }, 1000);
+    </script>
+</body>
+</html>
